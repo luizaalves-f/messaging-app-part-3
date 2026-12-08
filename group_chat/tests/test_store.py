@@ -12,7 +12,6 @@ class ReplicaStoreTests(unittest.TestCase):
     def test_persist_matches_memory_digest(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = ReplicaStore(tmp, "ana", "epoch-1")
-            self.addCleanup(store.close)
             conversation = Conversation(["ana", "bruno"])
             commands = [
                 {"kind": "send", "id": "ana:1", "author": "ana", "text": "Olá",
@@ -32,7 +31,8 @@ class ReplicaStoreTests(unittest.TestCase):
                 store.persist_apply(command, result, message=message, violation=violation)
             self.assertEqual(conversation.snapshot()["digest"], store.snapshot()["digest"])
             self.assertEqual(store.row_count()["events"], 3)
-
+            store.close()
+    
     def test_epoch_change_clears_replica(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = ReplicaStore(tmp, "ana", "epoch-a")
@@ -43,9 +43,9 @@ class ReplicaStoreTests(unittest.TestCase):
             store.persist_apply(command, result, message=conversation.messages["ana:1"])
             store.close()
             store2 = ReplicaStore(tmp, "ana", "epoch-b")
-            self.addCleanup(store2.close)
             self.assertEqual(store2.row_count()["events"], 0)
             self.assertEqual(store2.snapshot()["epoch"], "epoch-b")
+            store2.close()
 
     def test_total_order_keeps_sqlite_replicas_identical(self):
         cfg = config("total")
