@@ -26,6 +26,8 @@ def serve(server):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
         description="Mesma Conversa — chat distribuído com ordem total e réplicas SQLite")
     sub = parser.add_subparsers(dest="action")
