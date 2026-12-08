@@ -114,6 +114,8 @@ Gera em [`docs/experiments/`](docs/experiments/):
 | lossy_burst | fifo | **0/5** | 0/5 | 0.0 | ~457 | ~66 |
 | lossy_burst | total | **5/5** | 5/5 | 0.0 | ~517 | ~74 |
 
+O FIFO aparece com 0/5 em todos os cenários porque os experimentos usam atrasos fixos de propósito, para forçar as mensagens a chegarem em ordens diferentes. O objetivo não é medir com que frequência o FIFO falha, e sim mostrar que ele não garante consistência, para o que basta um contraexemplo. Já a ordem total, nas mesmas condições e até com perda de pacotes, convergiu em 100% dos casos.
+
 Leitura:
 
 1. **concurrent:** 18 writes simultâneos com atrasos assimétricos. Em FIFO as ordens de intercalação diferem → bases divergem em 100% dos trials. Em ordem total, 100% de convergência (custo: um pouco mais de latência pelo hop do sequenciador).
