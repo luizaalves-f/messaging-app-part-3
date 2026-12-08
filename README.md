@@ -74,7 +74,12 @@ python3 -m group_chat
 
 # Experimentos FIFO vs ordem total (gera CSV/JSON/Markdown)
 python3 -m group_chat experiment --trials 5
+
+# Testes automatizados
+python3 -m unittest discover -s group_chat/tests -v
 ```
+
+No Windows, use `python` no lugar de `python3`.
 
 Evidência obtida (5 trials por cenário): em **FIFO**, as bases divergiram em **0/5** de
 consistência nos três cenários; em **ordem total**, **5/5** — inclusive sob ~35% de perda
