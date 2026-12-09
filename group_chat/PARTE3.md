@@ -51,6 +51,20 @@ Propriedades relevantes:
 
 O sequenciador **não** usa relógio de parede. A ordem é a ordem de atribuição de `global_seq`. Propostas retransmitidas pelo transporte são deduplicadas por ID de comando, para não consumir duas posições.
 
+### Por que sequenciador e não relógios de Lamport
+
+O Cap. 5 apresenta duas formas de obter multicast totalmente ordenado: o **sequenciador** e os **relógios lógicos de Lamport** (cada mensagem é multicast com seu timestamp, todos confirmam para todos, e cada processo entrega a mensagem do topo da fila quando ela foi confirmada por todos).
+
+| Critério | Sequenciador (adotado) | Relógios de Lamport |
+| --- | --- | --- |
+| Mensagens por comando (N peers) | O(N): 1 `PROPOSE` + N `ORDER` | O(N²): N mensagens + N·(N−1) confirmações |
+| Latência | 2 saltos (autor → sequenciador → todos) | 2 saltos, mas limitada pelo peer mais lento, pois é preciso ouvir **todos** |
+| Falha de um processo | Bloqueia se o **sequenciador** cair | Bloqueia se **qualquer** peer cair (ninguém recebe todas as confirmações) |
+| Gargalo | Sequenciador concentra a numeração | Carga distribuída |
+| Complexidade | Baixa: um contador e um buffer | Maior: filas por timestamp, desempate por ID e controle de confirmações |
+
+Para um grupo pequeno e fixo, o sequenciador é mais simples e troca menos mensagens. Seu ponto único de falha não é pior que o da alternativa, que depende da presença de todos os peers.
+
 ### O que a ordem total garante (e o que não garante)
 
 **Garante (após estabilizar):** se todas as réplicas vivas processaram o mesmo conjunto de `ORDER` até `n`, então:
