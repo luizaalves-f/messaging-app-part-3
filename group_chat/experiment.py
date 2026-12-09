@@ -238,6 +238,88 @@ RUNNERS = {
 }
 
 
+CRASH_VARIANTS = ("sequencer_crash_idle", "sequencer_crash_mid_order")
+CRASH_WINDOW = 2.0  # segundos de observação após a queda do sequenciador
+CRASH_MESSAGES_PER_PEER = 2  # comandos ordenados por peer antes da queda
+
+
+@dataclass
+class CrashTrialResult:
+    variant: str
+    trial: int
+    events_per_replica: dict
+    applied_after_crash: int
+    pending_after_crash: int
+    unanswered_retransmissions: int
+    identical_survivors: bool
+    prefix_consistent: bool
+    notes: str = ""
+
+
+def _is_prefix_consistent(sequences):
+    """Cada réplica aplicou um prefixo da mesma sequência: atrasada, nunca em outra ordem."""
+    longest = max(sequences, key=len)
+    return all(seq == longest[:len(seq)] for seq in sequences)
+
+
+def run_sequencer_crash(variant, messages_per_peer=CRASH_MESSAGES_PER_PEER):
+    """Derruba o sequenciador e observa os sobreviventes (só existe em ordem total).
+
+    idle: a queda ocorre entre comandos.
+    mid_order: a queda ocorre durante o multicast de um ORDER, que chega a um
+    sobrevivente e não ao outro.
+    """
+    cfg = _config(mode="total")
+    nodes = [ChatNode(cfg, m.id) for m in cfg.members]
+    sequencer = next(n for n in nodes if n.peer_id == cfg.sequencer)
+    survivors = [n for n in nodes if n is not sequencer]
+    closed = set()
+    try:
+        for node in nodes:
+            for i in range(messages_per_peer):
+                node.submit({"text": f"antes-{node.peer_id}-{i}"})
+        initial = messages_per_peer * len(nodes)
+        _wait_for(lambda: all(len(n.snapshot()["events"]) == initial and n.snapshot()["idle"]
+                              for n in nodes), timeout=20)
+
+        if variant == "sequencer_crash_mid_order":
+            # O ORDER para o último sobrevivente sai atrasado; o sequenciador cai assim
+            # que o primeiro sobrevivente aplica o comando, antes do envio atrasado.
+            proposer, lagging = survivors
+            sequencer.transport.configure_network(delays={lagging.peer_id: 300})
+            proposer.submit({"text": f"durante-{proposer.peer_id}"})
+            _wait_for(lambda: len(proposer.snapshot()["events"]) == initial + 1, timeout=10)
+
+        sequencer_state = sequencer.snapshot()
+        sequencer.close()
+        closed.add(sequencer.peer_id)
+        at_crash = {n.peer_id: n.snapshot() for n in survivors}
+
+        for node in survivors:
+            node.submit({"text": f"depois-{node.peer_id}"})
+        time.sleep(CRASH_WINDOW)
+
+        after = {n.peer_id: n.snapshot() for n in survivors}
+        final = {sequencer.peer_id: sequencer_state, **after}
+        sequences = [s["database"]["event_ids"] for s in final.values()]
+        survivor_digests = {s["database"]["digest"] for s in after.values()}
+        return {
+            "events_per_replica": {peer: len(s["database"]["event_ids"])
+                                   for peer, s in final.items()},
+            "applied_after_crash": sum(len(after[p]["events"]) - len(at_crash[p]["events"])
+                                       for p in after),
+            "pending_after_crash": sum(len(s["pending"]) for s in after.values()),
+            "unanswered_retransmissions": sum(
+                after[p]["network"].get("retransmitted", 0)
+                - at_crash[p]["network"].get("retransmitted", 0) for p in after),
+            "identical_survivors": len(survivor_digests) == 1,
+            "prefix_consistent": _is_prefix_consistent(sequences),
+            "notes": f"sequenciador={cfg.sequencer}; janela={CRASH_WINDOW}s",
+        }
+    finally:
+        _close_nodes(n for n in nodes if n.peer_id not in closed)
+
+
 def run_experiments(output_dir, trials=5, modes=("fifo", "total")):
     output = Path(output_dir)
     replicas_dir = output / "replicas"
@@ -266,6 +348,13 @@ def run_experiments(output_dir, trials=5, modes=("fifo", "total")):
                     notes=stats["notes"],
                 ))
 
+    crash_results = []
+    for variant in CRASH_VARIANTS:
+        for trial in range(1, trials + 1):
+            print(f"  [{variant}/total] trial {trial}/{trials}…", flush=True)
+            crash_results.append(CrashTrialResult(
+                variant=variant, trial=trial, **run_sequencer_crash(variant)))
+
     rows = [asdict(r) for r in results]
     (output / "results.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -279,12 +368,22 @@ def run_experiments(output_dir, trials=5, modes=("fifo", "total")):
         for row in rows:
             writer.writerow({k: row[k] for k in writer.fieldnames})
 
-    summary = _summarize(results)
+    crash_rows = [asdict(r) for r in crash_results]
+    (output / "sequencer_crash.json").write_text(
+        json.dumps(crash_rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    with (output / "sequencer_crash.csv").open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(crash_rows[0]))
+        writer.writeheader()
+        for row in crash_rows:
+            writer.writerow({**row, "events_per_replica": " ".join(
+                f"{peer}={count}" for peer, count in row["events_per_replica"].items())})
+
+    summary = _summarize(results, crash_results)
     (output / "summary.md").write_text(summary, encoding="utf-8")
     return summary
 
 
-def _summarize(results: list[TrialResult]) -> str:
+def _summarize(results: list[TrialResult], crash_results: list[CrashTrialResult]) -> str:
     lines = [
         "# Resultados dos experimentos — Parte 3",
         "",
@@ -323,8 +422,39 @@ def _summarize(results: list[TrialResult]) -> str:
         "- **lossy_burst / total:** mesmo com ~35% de perda de DATA/ACK, a retransmissão",
         "  + ordem total mantêm as bases idênticas após estabilizar.",
         "",
-        "Arquivos gerados: `results.json`, `results.csv`, `summary.md` e, em `replicas/`,",
-        "o conteúdo das réplicas SQLite lado a lado no trial 1 de cada cenário e modo.",
+        "## Falha do sequenciador (ordem total)",
+        "",
+        f"O sequenciador cai depois que cada peer teve {CRASH_MESSAGES_PER_PEER} comandos",
+        "ordenados; cada sobrevivente envia então um comando novo, observado por",
+        f"{CRASH_WINDOW:.0f} s.",
+        "Prefixo consistente = a sequência de cada réplica é um prefixo da mais longa.",
+        "",
+        "| Variante | Trials | Aplicados após a queda | Propostas pendentes (média) | Retransmissões sem resposta (média) | Sobreviventes idênticos | Prefixo consistente |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for variant in CRASH_VARIANTS:
+        subset = [r for r in crash_results if r.variant == variant]
+        if not subset:
+            continue
+        identical = sum(1 for r in subset if r.identical_survivors)
+        prefix = sum(1 for r in subset if r.prefix_consistent)
+        lines.append(
+            f"| {variant} | {len(subset)} | "
+            f"{sum(r.applied_after_crash for r in subset)} | "
+            f"{statistics.mean(r.pending_after_crash for r in subset):.1f} | "
+            f"{statistics.mean(r.unanswered_retransmissions for r in subset):.1f} | "
+            f"{identical}/{len(subset)} | {prefix}/{len(subset)} |")
+    lines.extend([
+        "",
+        "- **sequencer_crash_idle:** a queda ocorre entre comandos. Nenhuma proposta nova",
+        "  é aplicada (perda de disponibilidade), e os sobreviventes seguem idênticos.",
+        "- **sequencer_crash_mid_order:** a queda ocorre durante o multicast de um ORDER,",
+        "  que chega a um sobrevivente e não ao outro. As bases deixam de ser idênticas,",
+        "  mas a atrasada é um prefixo da outra: nenhuma réplica aplica ordem diferente.",
+        "",
+        "Arquivos gerados: `results.json`, `results.csv`, `summary.md`,",
+        "`sequencer_crash.json`, `sequencer_crash.csv` e, em `replicas/`, o conteúdo das",
+        "réplicas SQLite lado a lado no trial 1 de cada cenário e modo.",
         "",
     ])
     return "\n".join(lines)
