@@ -6,12 +6,12 @@ após ociosidade (sem ACKs pendentes nem buffer FIFO).
 
 | Cenário | Modo | Trials | BD consistente | Memória consistente | Violações causais (média) | Tempo médio (ms) | Retransmissões (média) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| concurrent | fifo | 5 | 0/5 | 0/5 | 0.0 | 110 | 0.0 |
-| concurrent | total | 5 | 5/5 | 5/5 | 0.0 | 163 | 0.0 |
-| causal | fifo | 5 | 0/5 | 0/5 | 1.0 | 370 | 0.0 |
-| causal | total | 5 | 5/5 | 5/5 | 0.0 | 395 | 0.0 |
-| lossy_burst | fifo | 5 | 0/5 | 0/5 | 0.0 | 457 | 65.6 |
-| lossy_burst | total | 5 | 5/5 | 5/5 | 0.0 | 517 | 74.0 |
+| concurrent | fifo | 5 | 0/5 | 0/5 | 0.0 | 144 | 0.0 |
+| concurrent | total | 5 | 5/5 | 5/5 | 0.0 | 240 | 10.0 |
+| causal | fifo | 5 | 0/5 | 0/5 | 1.0 | 371 | 0.0 |
+| causal | total | 5 | 5/5 | 5/5 | 0.0 | 418 | 0.0 |
+| lossy_burst | fifo | 5 | 0/5 | 0/5 | 0.0 | 452 | 58.6 |
+| lossy_burst | total | 5 | 5/5 | 5/5 | 0.0 | 689 | 80.2 |
 
 ## Leitura
 
@@ -26,4 +26,5 @@ após ociosidade (sem ACKs pendentes nem buffer FIFO).
 - **lossy_burst / total:** mesmo com ~35% de perda de DATA/ACK, a retransmissão
   + ordem total mantêm as bases idênticas após estabilizar.
 
-Arquivos gerados: `results.json`, `results.csv`, `summary.md`.
+Arquivos gerados: `results.json`, `results.csv`, `summary.md` e, em `replicas/`,
+o conteúdo das réplicas SQLite lado a lado no trial 1 de cada cenário e modo.

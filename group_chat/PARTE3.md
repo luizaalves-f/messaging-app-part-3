@@ -126,7 +126,8 @@ python3 -m group_chat experiment --trials 5
 Gera em [`docs/experiments/`](docs/experiments/):
 
 - `results.json` / `results.csv` — cada trial;
-- `summary.md` — tabela agregada.
+- `summary.md` — tabela agregada;
+- `replicas/` — conteúdo das réplicas SQLite lado a lado, no trial 1 de cada cenário e modo.
 
 ### Resultados obtidos (5 trials por célula)
 
@@ -134,12 +135,12 @@ Gera em [`docs/experiments/`](docs/experiments/):
 
 | Cenário | Modo | BD consistente | Memória consistente | Violações causais (média) | Tempo médio (ms) | Retransmissões (média) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| concurrent | fifo | **0/5** | 0/5 | 0.0 | ~110 | 0 |
-| concurrent | total | **5/5** | 5/5 | 0.0 | ~163 | 0 |
-| causal | fifo | **0/5** | 0/5 | 1.0 | ~370 | 0 |
-| causal | total | **5/5** | 5/5 | 0.0 | ~395 | 0 |
-| lossy_burst | fifo | **0/5** | 0/5 | 0.0 | ~457 | ~66 |
-| lossy_burst | total | **5/5** | 5/5 | 0.0 | ~517 | ~74 |
+| concurrent | fifo | **0/5** | 0/5 | 0.0 | ~144 | 0 |
+| concurrent | total | **5/5** | 5/5 | 0.0 | ~240 | ~10 |
+| causal | fifo | **0/5** | 0/5 | 1.0 | ~371 | 0 |
+| causal | total | **5/5** | 5/5 | 0.0 | ~418 | 0 |
+| lossy_burst | fifo | **0/5** | 0/5 | 0.0 | ~452 | ~59 |
+| lossy_burst | total | **5/5** | 5/5 | 0.0 | ~689 | ~80 |
 
 O FIFO aparece com 0/5 em todos os cenários porque os experimentos usam atrasos fixos de propósito, para forçar as mensagens a chegarem em ordens diferentes. O objetivo não é medir com que frequência o FIFO falha, e sim mostrar que ele não garante consistência, para o que basta um contraexemplo. Já a ordem total, nas mesmas condições e até com perda de pacotes, convergiu em 100% dos casos.
 
@@ -148,6 +149,42 @@ Leitura:
 1. **concurrent:** 18 writes simultâneos com atrasos assimétricos. Em FIFO as ordens de intercalação diferem → bases divergem em 100% dos trials. Em ordem total, 100% de convergência (custo: um pouco mais de latência pelo hop do sequenciador).
 2. **causal:** pergunta de Ana atrasada até Carla; Bruno responde assim que aplica a pergunta. Em FIFO, Carla registra violação causal e o digest final diverge. Em ordem total, pergunta sempre precede resposta.
 3. **lossy_burst:** 15 writes com ~35% de perda de DATA/ACK. A retransmissão recupera pacotes; só a ordem total faz as bases ficarem iguais. FIFO retransmite, mas ainda diverge na ordem entre autores.
+
+### Réplicas lado a lado
+
+O digest prova que as bases divergem; o conteúdo das tabelas mostra **em que** elas divergem. Abaixo, a tabela `messages` lida de cada arquivo SQLite ao fim do trial 1 do cenário **causal**. Linhas marcadas com ≠ diferem entre réplicas.
+
+**FIFO**: bases divergentes.
+
+| Réplica | Digest SHA-256 (BD) | Violações causais |
+| --- | --- | ---: |
+| Ana | `82d79851ae08f427` | 0 |
+| Bruno | `82d79851ae08f427` | 0 |
+| Carla | `18517a9a5470e61e` | 1 |
+
+| # | Ana | Bruno | Carla |
+| ---: | --- | --- | --- |
+| 1 ≠ | ana: Podemos apagar o banco de testes? | ana: Podemos apagar o banco de testes? | bruno: Sim, pode apagar. ↳ resposta |
+| 2 ≠ | bruno: Sim, pode apagar. ↳ resposta | bruno: Sim, pode apagar. ↳ resposta | ana: Podemos apagar o banco de testes? |
+
+Carla recebe as duas mensagens, mas grava a resposta **antes** da pergunta, porque o FIFO só ordena as mensagens de um mesmo remetente. As três bases têm as mesmas linhas, em ordem diferente, e o digest da Carla diverge.
+
+**Ordem total**: bases idênticas.
+
+| Réplica | Digest SHA-256 (BD) | Violações causais |
+| --- | --- | ---: |
+| Ana | `971e564a538fc561` | 0 |
+| Bruno | `971e564a538fc561` | 0 |
+| Carla | `971e564a538fc561` | 0 |
+
+| # | Ana | Bruno | Carla |
+| ---: | --- | --- | --- |
+| 1 | ana: Podemos apagar o banco de testes? · seq 1 | ana: Podemos apagar o banco de testes? · seq 1 | ana: Podemos apagar o banco de testes? · seq 1 |
+| 2 | bruno: Sim, pode apagar. ↳ resposta · seq 2 | bruno: Sim, pode apagar. ↳ resposta · seq 2 | bruno: Sim, pode apagar. ↳ resposta · seq 2 |
+
+O sequenciador atribui `global_seq` 1 à pergunta e 2 à resposta, e todas as réplicas gravam nessa ordem, inclusive a Carla, que recebeu a pergunta com atraso.
+
+Os demais cenários estão em [`docs/experiments/replicas/`](docs/experiments/replicas/): [concurrent/fifo](docs/experiments/replicas/concurrent-fifo.md), [concurrent/total](docs/experiments/replicas/concurrent-total.md), [lossy_burst/fifo](docs/experiments/replicas/lossy_burst-fifo.md) e [lossy_burst/total](docs/experiments/replicas/lossy_burst-total.md).
 
 Conclusão experimental: **a ordenação total é eficaz para garantir consistência entre as réplicas SQLite** neste desenho; FIFO confiável **não** basta.
 
