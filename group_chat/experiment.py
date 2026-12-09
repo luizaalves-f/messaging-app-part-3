@@ -93,7 +93,63 @@ def _consistency(states):
         "causal_violations": sum(len(s["causal_violations"]) for s in states),
         "events": states[0]["events"] and len(states[0]["events"]) or 0,
         "retransmitted": sum(s["network"].get("retransmitted", 0) for s in states),
+        "states": states,
     }
+
+
+def _short_id(command_id):
+    author, _, suffix = command_id.partition(":")
+    return f"{author}:{suffix[:6]}"
+
+
+def _message_cell(message):
+    if message is None:
+        return "—"
+    text = "(apagada)" if message["deleted"] else message["text"].replace("|", "\\|")
+    cell = f"{message['author']}: {text}"
+    if message["edited"]:
+        cell += " (editada)"
+    if message["reply_to"]:
+        cell += " ↳ resposta"
+    if message["global_seq"] is not None:
+        cell += f" · seq {message['global_seq']}"
+    return cell
+
+
+def _replicas_markdown(scenario, mode, states):
+    """Tabela das réplicas lado a lado, lida do SQLite de cada peer (não da memória)."""
+    databases = [s["database"] for s in states]
+    identical = len({db["digest"] for db in databases}) == 1
+    lines = [
+        f"# Réplicas lado a lado — {scenario} / {mode}",
+        "",
+        "Conteúdo da tabela `messages` de cada arquivo SQLite ao fim do trial 1, na ordem",
+        "em que cada réplica aplicou os comandos. Linhas marcadas com ≠ diferem entre réplicas.",
+        "",
+        "**Bases idênticas.**" if identical else "**Bases divergentes.**",
+        "",
+        "| Réplica | Digest SHA-256 (BD) | Mensagens | Violações causais |",
+        "| --- | --- | ---: | ---: |",
+    ]
+    for state, db in zip(states, databases):
+        lines.append(f"| {state['name']} | `{db['digest'][:16]}` | "
+                     f"{db['counts']['messages']} | {db['counts']['causal_violations']} |")
+    lines += ["", "| # | " + " | ".join(s["name"] for s in states) + " |",
+              "| ---: | " + " | ".join("---" for _ in states) + " |"]
+    for row in range(max(len(db["messages"]) for db in databases)):
+        cells = [_message_cell(db["messages"][row] if row < len(db["messages"]) else None)
+                 for db in databases]
+        marker = "" if len(set(cells)) == 1 else " ≠"
+        lines.append(f"| {row + 1}{marker} | " + " | ".join(cells) + " |")
+    violations = [(s["name"], v) for s, db in zip(states, databases)
+                  for v in db["causal_violations"]]
+    if violations:
+        lines += ["", "Violações causais registradas:", ""]
+        lines += [f"- {name}: `{_short_id(v['message_id'])}` aplicada na posição "
+                  f"{v['position']} antes de `{_short_id(v['missing'])}`, a que ela responde"
+                  for name, v in violations]
+    lines.append("")
+    return "\n".join(lines)
 
 
 def run_concurrent(mode, messages_per_peer=6, loss=0.0):
@@ -184,7 +240,8 @@ RUNNERS = {
 
 def run_experiments(output_dir, trials=5, modes=("fifo", "total")):
     output = Path(output_dir)
-    output.mkdir(parents=True, exist_ok=True)
+    replicas_dir = output / "replicas"
+    replicas_dir.mkdir(parents=True, exist_ok=True)
     results = []
     print(f"Parte 3 · experimentos de consistência → {output}", flush=True)
     for scenario in SCENARIOS:
@@ -192,6 +249,9 @@ def run_experiments(output_dir, trials=5, modes=("fifo", "total")):
             for trial in range(1, trials + 1):
                 print(f"  [{scenario}/{mode}] trial {trial}/{trials}…", flush=True)
                 stats = RUNNERS[scenario](mode)
+                if trial == 1:
+                    (replicas_dir / f"{scenario}-{mode}.md").write_text(
+                        _replicas_markdown(scenario, mode, stats["states"]), encoding="utf-8")
                 results.append(TrialResult(
                     scenario=scenario, mode=mode, trial=trial,
                     consistent_memory=stats["consistent_memory"],
@@ -263,7 +323,8 @@ def _summarize(results: list[TrialResult]) -> str:
         "- **lossy_burst / total:** mesmo com ~35% de perda de DATA/ACK, a retransmissão",
         "  + ordem total mantêm as bases idênticas após estabilizar.",
         "",
-        "Arquivos gerados: `results.json`, `results.csv`, `summary.md`.",
+        "Arquivos gerados: `results.json`, `results.csv`, `summary.md` e, em `replicas/`,",
+        "o conteúdo das réplicas SQLite lado a lado no trial 1 de cada cenário e modo.",
         "",
     ])
     return "\n".join(lines)
