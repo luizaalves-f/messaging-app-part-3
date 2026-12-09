@@ -68,6 +68,19 @@ Isso corresponde a **consistência forte do estado replicado** sob a hipótese d
 - causalidade em protocolos arbitrários — aqui a causalidade de *replies* é reforçada pela regra da aplicação (“só responder a mensagem já aplicada”) + ordem total;
 - snapshot distribuído atômico via HTTP: a comparação do painel deve ser lida com as réplicas ociosas.
 
+### Modelo de consistência atingido (Cap. 7)
+
+Nos termos dos modelos de consistência centrados em dados, o sistema oferece **consistência sequencial**: o resultado é o mesmo que se todas as operações de todos os peers fossem executadas em alguma ordem sequencial única, e as operações de cada peer aparecem nessa ordem na sequência em que ele as emitiu.
+
+| Condição da consistência sequencial | Como o sistema a satisfaz |
+| --- | --- |
+| Todas as réplicas veem as escritas na **mesma ordem** | O sequenciador atribui um único `global_seq`, e cada peer só aplica `ORDER` em sequência contínua |
+| A ordem respeita a **ordem de programa** de cada peer | As propostas de um peer chegam ao sequenciador por um canal confiável e FIFO, então recebem `global_seq` na ordem em que foram enviadas |
+
+Somada à regra da aplicação (“só responder a mensagem já aplicada”), essa ordem garante que uma resposta nunca é aplicada antes da pergunta: quando o autor responde, a pergunta já recebeu seu `global_seq`, e a resposta necessariamente recebe um número maior. Isso explica a ausência de violações causais nos experimentos em ordem total.
+
+O sistema **não** é linearizável: as leituras (`/state` e o painel) são respondidas pela réplica local, sem consultar o sequenciador. Uma réplica atrasada pode mostrar um estado antigo, mas sempre um **prefixo** da sequência global, nunca uma ordem diferente. Por isso a comparação de digests é feita com as réplicas ociosas.
+
 ## Réplica de base de dados
 
 Implementação em [`store.py`](store.py):
