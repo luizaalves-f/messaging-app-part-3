@@ -85,16 +85,48 @@ python3 -m unittest discover -s group_chat/tests -v
 
 No Windows, use `python` no lugar de `python3`.
 
-Evidência obtida (5 trials por cenário): em **FIFO**, nenhum dos 5 trials terminou com as
-bases iguais (**0/5**) nos três cenários; em **ordem total**, todos terminaram (**5/5**),
-inclusive sob ~35% de perda de pacotes.
+### Garantia de consistência
+
+**O que a ordem total garante.** O sequenciador (Ana) atribui a cada comando um número
+global (`global_seq`), e cada peer só aplica os comandos nessa sequência, sem pular nenhum.
+Assim, todas as réplicas aplicam as mesmas escritas na mesma ordem e, depois de processar o
+mesmo prefixo da sequência, ficam com bases SQLite idênticas, com o mesmo digest SHA-256.
+Nos termos do Cap. 7, o sistema oferece **consistência sequencial**. Somada à regra de só
+responder a mensagens já aplicadas, ela também impede que uma resposta seja gravada antes da
+pergunta.
+
+**O que não garante:**
+
+- **Não é linearizável.** As leituras são respondidas pela réplica local. Uma réplica
+  atrasada pode mostrar um estado antigo, mas sempre um prefixo da sequência global, nunca
+  uma ordem diferente.
+- **Disponibilidade se o sequenciador cair.** O sistema para de aceitar comandos, mas não
+  perde consistência: no experimento de falha, uma réplica ficou no máximo uma posição atrás
+  da outra, sem nunca aplicar uma ordem diferente.
+- **Recuperação automática.** Não há eleição de novo sequenciador nem *catch-up* de réplica
+  atrasada.
+
+Detalhes em [O que a ordem total garante](group_chat/PARTE3.md#o-que-a-ordem-total-garante-e-o-que-não-garante),
+[Modelo de consistência atingido](group_chat/PARTE3.md#modelo-de-consistência-atingido-cap-7)
+e [Falha do sequenciador](group_chat/PARTE3.md#falha-do-sequenciador).
+
+**Evidência experimental.** Nos experimentos locais (5 trials por cenário), em **FIFO**
+nenhum trial terminou com as bases iguais (**0/5**) nos três cenários; em **ordem total**,
+todos terminaram (**5/5**), inclusive sob ~35% de perda de pacotes.
 
 ![Eficácia: FIFO 0% vs ordem total 100% de trials consistentes](group_chat/docs/consistencia-experimentos.svg)
 
 O resultado se repetiu numa rede real, com os peers em instâncias EC2 de duas regiões AWS
-(Ana e Bruno em `us-east-1`, Carla em `us-west-2`): em 20 lotes de mensagens concorrentes,
-a ordem total manteve a mesma ordem nas três réplicas em **20/20** e as bases terminaram
-idênticas; em FIFO, em **0/20**, e as três bases terminaram diferentes. Detalhes e prints em
+(Ana e Bruno em `us-east-1`, Carla em `us-west-2`). Em 20 lotes de mensagens concorrentes, a
+ordem total manteve a mesma ordem nas três réplicas em **20/20**, e as bases terminaram
+idênticas. Em FIFO, nenhum lote ficou com a mesma ordem nas três (**0/20**), e as bases
+terminaram diferentes.
+
+| Ordem total: mesma conversa e mesma base (`bd 44662c78` nas três) | FIFO: mesmas operações, três bases diferentes |
+| --- | --- |
+| ![Painel na AWS em ordem total, com as três réplicas sincronizadas](group_chat/docs/images/aws/aws-total-visao-geral.png) | ![Painel na AWS em FIFO, com três digests diferentes](group_chat/docs/images/aws/aws-fifo-visao-geral.png) |
+
+Detalhes, topologia e mais prints em
 [Validação em regiões AWS diferentes](group_chat/PARTE3.md#validação-em-regiões-aws-diferentes).
 
 Documentação completa (mecanismo, diagramas, garantias de consistência e tabelas dos
