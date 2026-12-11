@@ -1,0 +1,273 @@
+{
+  "mode": "total",
+  "epoch": "aws-total-1",
+  "members": [
+    {
+      "id": "ana",
+      "name": "Ana (us-east-1)"
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno (us-east-1)"
+    },
+    {
+      "id": "carla",
+      "name": "Carla (us-west-2)"
+    }
+  ],
+  "messages_per_peer": 6,
+  "trials": [
+    {
+      "mode": "total",
+      "trial": 1,
+      "same_order": true,
+      "elapsed_ms": 3034.3,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla ana bruno carla bruno ana carla ana bruno bruno ana carla bruno ana carla carla",
+        "bruno": "bruno ana carla ana bruno carla bruno ana carla ana bruno bruno ana carla bruno ana carla carla",
+        "carla": "bruno ana carla ana bruno carla bruno ana carla ana bruno bruno ana carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 2,
+      "same_order": true,
+      "elapsed_ms": 3237.9,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana bruno ana carla carla carla",
+        "bruno": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana bruno ana carla carla carla",
+        "carla": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana bruno ana carla carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 3,
+      "same_order": true,
+      "elapsed_ms": 3263.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "bruno": "bruno ana carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "carla": "bruno ana carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 4,
+      "same_order": true,
+      "elapsed_ms": 3339.5,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla",
+        "bruno": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla",
+        "carla": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 5,
+      "same_order": true,
+      "elapsed_ms": 3185.1,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "bruno": "ana bruno carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "carla": "ana bruno carla ana bruno carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 6,
+      "same_order": true,
+      "elapsed_ms": 3429.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno carla ana bruno carla carla",
+        "bruno": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno carla ana bruno carla carla",
+        "carla": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 7,
+      "same_order": true,
+      "elapsed_ms": 3408.9,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 8,
+      "same_order": true,
+      "elapsed_ms": 5174.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 9,
+      "same_order": true,
+      "elapsed_ms": 3508.2,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla",
+        "bruno": "bruno ana carla bruno ana carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla",
+        "carla": "bruno ana carla bruno ana carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 10,
+      "same_order": true,
+      "elapsed_ms": 3705.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana ana bruno carla carla carla",
+        "bruno": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana ana bruno carla carla carla",
+        "carla": "ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana ana bruno carla carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 11,
+      "same_order": true,
+      "elapsed_ms": 5413.5,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 12,
+      "same_order": true,
+      "elapsed_ms": 3541.5,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla",
+        "bruno": "ana bruno carla ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla",
+        "carla": "ana bruno carla ana bruno carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 13,
+      "same_order": true,
+      "elapsed_ms": 3645.0,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla",
+        "bruno": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla",
+        "carla": "ana bruno carla ana bruno ana carla bruno ana bruno carla ana bruno ana carla bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 14,
+      "same_order": true,
+      "elapsed_ms": 3920.1,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla ana bruno carla ana bruno ana carla bruno ana bruno carla bruno ana carla carla",
+        "bruno": "bruno ana carla ana bruno carla ana bruno ana carla bruno ana bruno carla bruno ana carla carla",
+        "carla": "bruno ana carla ana bruno carla ana bruno ana carla bruno ana bruno carla bruno ana carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 15,
+      "same_order": true,
+      "elapsed_ms": 3626.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana ana bruno carla ana bruno carla ana bruno carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana ana bruno carla ana bruno carla ana bruno carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana ana bruno carla ana bruno carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 16,
+      "same_order": true,
+      "elapsed_ms": 4567.0,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana bruno ana carla ana bruno carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 17,
+      "same_order": true,
+      "elapsed_ms": 3795.0,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla ana bruno carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla",
+        "bruno": "bruno ana carla ana bruno carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla",
+        "carla": "bruno ana carla ana bruno carla ana bruno ana bruno carla bruno ana carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 18,
+      "same_order": true,
+      "elapsed_ms": 3821.7,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla ana bruno bruno ana carla ana bruno carla ana bruno carla ana bruno carla carla",
+        "bruno": "ana bruno carla ana bruno bruno ana carla ana bruno carla ana bruno carla ana bruno carla carla",
+        "carla": "ana bruno carla ana bruno bruno ana carla ana bruno carla ana bruno carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 19,
+      "same_order": true,
+      "elapsed_ms": 3681.6,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla ana bruno carla carla",
+        "bruno": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla ana bruno carla carla",
+        "carla": "bruno ana carla bruno ana carla bruno ana bruno ana carla bruno ana carla ana bruno carla carla"
+      }
+    },
+    {
+      "mode": "total",
+      "trial": 20,
+      "same_order": true,
+      "elapsed_ms": 4330.0,
+      "retransmitted": 0,
+      "authors_per_replica": {
+        "ana": "ana bruno carla bruno ana carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla",
+        "bruno": "ana bruno carla bruno ana carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla",
+        "carla": "ana bruno carla bruno ana carla ana bruno ana bruno carla ana bruno carla bruno ana carla carla"
+      }
+    }
+  ],
+  "final_digests": {
+    "database": {
+      "ana": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c",
+      "bruno": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c",
+      "carla": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c"
+    },
+    "memory": {
+      "ana": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c",
+      "bruno": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c",
+      "carla": "44662c78fcd455f3b603c4908645afb8c5ad825661f15a789ff689213ada109c"
+    }
+  }
+}

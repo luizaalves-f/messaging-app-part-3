@@ -1,4 +1,4 @@
-"""Ponto de entrada: python3 -m group_chat [run | peer | dashboard]."""
+"""Ponto de entrada: python3 -m group_chat [run | peer | dashboard | experiment | experiment-remote]."""
 
 import argparse
 import signal
@@ -53,9 +53,27 @@ def main():
                             help="Diretório para JSON/CSV/Markdown dos resultados")
     experiment.add_argument("--trials", type=int, default=5,
                             help="Repetições por cenário (padrão: 5)")
+    remote = sub.add_parser(
+        "experiment-remote",
+        help="Parte 3: FIFO × ordem total com peers já rodando em outras máquinas")
+    remote.add_argument("--config", required=True,
+                        help="Mesmo arquivo de configuração usado pelos peers")
+    remote.add_argument("--output", default="group_chat/docs/experiments/remote",
+                        help="Diretório para JSON/CSV/Markdown dos resultados")
+    remote.add_argument("--trials", type=int, default=20,
+                        help="Lotes de mensagens concorrentes (padrão: 20)")
+    remote.add_argument("--messages", type=int, default=6,
+                        help="Mensagens por peer em cada lote (padrão: 6)")
     args = parser.parse_args(sys.argv[1:] or ["run"])
     node = runtime = None
     try:
+        if args.action == "experiment-remote":
+            from .remote_experiment import run_remote_experiment
+            summary = run_remote_experiment(Config.load(args.config), Path(args.output),
+                                            trials=args.trials,
+                                            messages_per_peer=args.messages)
+            print(summary)
+            return
         if args.action == "experiment":
             from .experiment import run_experiments
             summary = run_experiments(Path(args.output), trials=args.trials)
