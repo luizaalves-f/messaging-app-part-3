@@ -4,8 +4,8 @@
   "loss": 0.0,
   "rto": 0.5,
   "members": [
-    {"id": "ana", "name": "Ana (us-east-1)", "host": "IP_PUBLICO_ANA", "udp_port": 9100, "http_port": 9200},
-    {"id": "bruno", "name": "Bruno (sa-east-1)", "host": "IP_PUBLICO_BRUNO", "udp_port": 9100, "http_port": 9200},
-    {"id": "carla", "name": "Carla (eu-central-1)", "host": "IP_PUBLICO_CARLA", "udp_port": 9100, "http_port": 9200}
+    {"id": "ana", "name": "Ana (us-east-1)", "host": "IP_PUBLICO_ANA", "udp_port": 6789, "http_port": 9200},
+    {"id": "bruno", "name": "Bruno (us-east-1)", "host": "IP_PUBLICO_BRUNO", "udp_port": 6789, "http_port": 9200},
+    {"id": "carla", "name": "Carla (us-west-2)", "host": "IP_PUBLICO_CARLA", "udp_port": 6789, "http_port": 9200}
   ]
 }

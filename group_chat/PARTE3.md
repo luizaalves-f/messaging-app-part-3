@@ -274,24 +274,36 @@ python3 -m unittest discover -s group_chat/tests -v
 
 ### Peers em regiões AWS diferentes
 
-O experimento remoto (`experiment-remote`) controla peers que já estão rodando em outras máquinas, só pela API HTTP. Abaixo, a configuração usada com um peer em cada uma de três regiões AWS e o experimento rodando a partir de um computador local.
+O experimento remoto (`experiment-remote`) controla peers que já estão rodando em outras máquinas, só pela API HTTP. Abaixo, o passo a passo do cenário usado na [validação na AWS](#validação-em-regiões-aws-diferentes): três instâncias EC2 em duas regiões e o experimento rodando a partir de um computador local.
 
-1. **Instâncias:** crie uma instância EC2 em cada região, com Ubuntu 22.04 ou mais recente (já traz Python 3.10+) e tipo `t2.micro` ou `t3.micro` (nível gratuito):
+1. **Instâncias:** crie três instâncias EC2 do tipo `t2.micro` ou `t3.micro`:
 
    | Peer | Região | Papel |
    | --- | --- | --- |
-   | Ana | `us-east-1` (Virgínia) | sequenciadora: fica entre as outras duas regiões |
-   | Bruno | `sa-east-1` (São Paulo) | |
-   | Carla | `eu-central-1` (Frankfurt) | |
+   | Ana | `us-east-1` (Virgínia) | sequenciadora: fica na região de dois dos três peers |
+   | Bruno | `us-east-1` (Virgínia) | |
+   | Carla | `us-west-2` (Oregon) | |
 
-2. **Security group de cada instância.** A API não tem autenticação, então nunca libere as portas para `0.0.0.0/0`:
-   - UDP 9100: só dos IPs públicos das outras duas instâncias (`/32`);
+   O AWS Academy Learner Lab só permite criar instâncias em `us-east-1` e `us-west-2`. Por isso duas regiões, e não três. Com uma conta AWS comum, dá para pôr cada peer numa região diferente.
+
+2. **Security group de cada instância.** A API não tem autenticação, então nunca libere as portas 6789 e 9200 para `0.0.0.0/0`:
+   - UDP 6789: só dos IPs públicos das outras duas instâncias (`/32`);
    - TCP 9200 (API HTTP): só do IP do computador que roda o experimento e o painel;
    - TCP 22 (SSH): só do seu IP.
 
-3. **Código:** em cada instância, `git clone` deste repositório.
+   Se duas instâncias da mesma região compartilham o security group, as regras valem para as duas.
 
-4. **Configuração:** copie [`aws-config.example.json`](aws-config.example.json) para `aws-config.json` e preencha os três IPs públicos. Use **o mesmo arquivo** nas três instâncias e no computador local. O `rto` é de 0,5 s, e não 0,15 s, porque o tempo de ida e volta entre São Paulo e Frankfurt passa de 200 ms.
+3. **Python e código:** o projeto precisa de Python 3.10+. No Amazon Linux, se `python3 --version` mostrar uma versão anterior (a imagem usada no Oregon vinha com 3.9), instale o 3.11 e o git e clone o repositório:
+
+   ```bash
+   sudo dnf install -y git python3.11
+   git clone https://github.com/luizaalves-f/messaging-app-part-3.git
+   cd messaging-app-part-3
+   ```
+
+   Nesse caso, use `python3.11` no lugar de `python3` nos comandos abaixo.
+
+4. **Configuração:** copie [`aws-config.example.json`](aws-config.example.json) para `aws-config.json` e preencha os três IPs públicos. Use **o mesmo arquivo** nas três instâncias e no computador local. O `rto` é de 0,5 s, e não 0,15 s, para dar folga ao tempo de ida e volta entre as duas costas dos EUA. O `aws-config.json` está no `.gitignore` para os IPs não irem para o repositório.
 
 5. **Peers:** em cada instância, na raiz do repositório:
 
@@ -300,6 +312,8 @@ O experimento remoto (`experiment-remote`) controla peers que já estão rodando
    ```
 
    O `--bind 0.0.0.0` é necessário porque o IP público da EC2 não pertence à interface da máquina (NAT). Isso não atrapalha o protocolo: o remetente é identificado pelo nome dentro do pacote, não pelo IP de origem.
+
+   Para conferir os três peers do computador local: `curl http://<IP>:9200/health` deve responder com o mesmo `mode` e o mesmo `epoch` nos três.
 
 6. **No computador local:**
 
@@ -313,9 +327,15 @@ O experimento remoto (`experiment-remote`) controla peers que já estão rodando
 
    Os resultados vão para `docs/experiments/remote/remote-<modo>.{csv,json,md}`.
 
-7. **Comparar com FIFO:** pare os peers, mude no arquivo `mode` para `fifo` e `epoch` para `aws-fifo-1` (nas quatro cópias), reinicie os peers e rode o experimento de novo. O novo `epoch` limpa as réplicas.
+7. **Comparar com FIFO:** pare os peers e, nas três instâncias e no computador local, troque o `mode` e o `epoch`:
 
-8. **Ao terminar:** encerre as três instâncias (*terminate*) para não gerar custo. Parar e religar uma instância muda o seu IP público, e o arquivo de configuração precisaria ser atualizado.
+   ```bash
+   sed -i -E 's/"aws-total-1"/"aws-fifo-1"/; s/"mode": *"total"/"mode": "fifo"/' aws-config.json
+   ```
+
+   Reinicie os peers e o painel e rode o experimento de novo. O novo `epoch` começa as réplicas vazias.
+
+8. **Ao terminar:** pare ou encerre as instâncias para não gastar crédito. Parar e religar uma instância muda o IP público, e aí o `aws-config.json` precisa ser atualizado nas quatro cópias.
 
 ## Arquivos novos / alterados na Parte 3
 
@@ -325,10 +345,15 @@ O experimento remoto (`experiment-remote`) controla peers que já estão rodando
 | `experiment.py` | Harness FIFO vs total com métricas |
 | `node.py` | Integra apply → persist; expõe `database` no snapshot |
 | `dashboard.py` | Compara digests de memória e BD; passa `--data-dir` |
-| `__main__.py` | Subcomando `experiment` e `--data-dir` no peer |
+| `__main__.py` | Subcomandos `experiment` e `experiment-remote`; `--data-dir` no peer |
 | `docs/*.svg` | Arquitetura, sequência e gráfico de eficácia |
 | `docs/experiments/` | CSV/JSON/Markdown dos trials |
 | `tests/test_store.py` | Persistência e convergência das bases |
+| `remote_experiment.py` | Experimento FIFO vs total contra peers remotos, via API HTTP |
+| `tests/test_remote_experiment.py` | Modo remoto contra peers acessados por HTTP |
+| `aws-config.example.json` | Modelo de configuração para os peers na AWS |
+| `docs/experiments/remote/` | Resultados por lote do experimento na AWS |
+| `docs/images/aws/` | Prints do painel na AWS, nos dois modos |
 
 ## Limites (herdados e explícitos)
 
