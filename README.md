@@ -68,6 +68,10 @@ em Ana, Bruno e Carla.
 
 ![Arquitetura Parte 3: peers com SQLite e sequenciador](group_chat/docs/arquitetura-parte3.svg)
 
+Dentro de cada peer, três threads levam o comando do `POST /command` até a réplica SQLite:
+
+![Implementação de um peer: thread HTTP, thread UDP e thread de aplicação que aplica e persiste](group_chat/docs/implementacao-peer.svg)
+
 ```bash
 # Demonstração (já persiste cada comando na réplica local)
 python3 -m group_chat

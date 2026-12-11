@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" role="img" aria-labelledby="title desc">
+  <title id="title">Topologia do experimento na AWS</title>
+  <desc id="desc">Ana e Bruno em instâncias EC2 na região us-east-1, Carla em us-west-2. Os peers trocam PROPOSE, ORDER e ACK por UDP 6789. Um computador local no Brasil controla os peers e lê o estado por HTTP 9200.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2f3a33"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f6b4a"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f7f2"/>
+      <stop offset="100%" stop-color="#e4ece0"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="520" fill="url(#bg)"/>
+  <text x="40" y="42" font-family="Georgia, serif" font-size="22" fill="#1c2a22">Topologia do experimento na AWS</text>
+  <text x="40" y="68" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#4a5a50">Três instâncias EC2 em duas regiões; o experimento é controlado de um computador no Brasil</text>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <!-- Região Virgínia -->
+    <rect x="40" y="90" width="440" height="200" rx="12" fill="#ffffff" fill-opacity="0.6" stroke="#4a6b5a" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="58" y="114" font-size="13" font-weight="700" fill="#4a6b5a">us-east-1 · Virgínia</text>
+
+    <rect x="70" y="140" width="170" height="74" rx="10" fill="#fff" stroke="#1f6b4a" stroke-width="2"/>
+    <rect x="70" y="140" width="170" height="28" rx="10" fill="#1f6b4a"/>
+    <rect x="70" y="156" width="170" height="12" fill="#1f6b4a"/>
+    <text x="155" y="159" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Ana · SEQUENCIADORA</text>
+    <text x="155" y="186" text-anchor="middle" font-size="10.5" fill="#4a5a50">peer01 · EC2</text>
+    <text x="155" y="202" text-anchor="middle" font-size="10.5" fill="#4a5a50">numera os comandos (global_seq)</text>
+
+    <rect x="280" y="140" width="170" height="74" rx="10" fill="#fff" stroke="#2f3a33" stroke-width="1.5"/>
+    <rect x="280" y="140" width="170" height="28" rx="10" fill="#2f3a33"/>
+    <rect x="280" y="156" width="170" height="12" fill="#2f3a33"/>
+    <text x="365" y="159" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Bruno</text>
+    <text x="365" y="186" text-anchor="middle" font-size="10.5" fill="#4a5a50">peer02 · EC2</text>
+    <text x="365" y="202" text-anchor="middle" font-size="10.5" fill="#4a5a50">réplica SQLite própria</text>
+
+    <!-- Região Oregon -->
+    <rect x="560" y="90" width="320" height="200" rx="12" fill="#ffffff" fill-opacity="0.6" stroke="#4a6b5a" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="578" y="114" font-size="13" font-weight="700" fill="#4a6b5a">us-west-2 · Oregon</text>
+
+    <rect x="635" y="140" width="170" height="74" rx="10" fill="#fff" stroke="#2f3a33" stroke-width="1.5"/>
+    <rect x="635" y="140" width="170" height="28" rx="10" fill="#2f3a33"/>
+    <rect x="635" y="156" width="170" height="12" fill="#2f3a33"/>
+    <text x="720" y="159" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Carla</text>
+    <text x="720" y="186" text-anchor="middle" font-size="10.5" fill="#4a5a50">peer07 · EC2 · Python 3.11</text>
+    <text x="720" y="202" text-anchor="middle" font-size="10.5" fill="#4a5a50">réplica SQLite própria</text>
+
+    <!-- UDP entre peers -->
+    <line x1="242" y1="177" x2="278" y2="177" stroke="#1f6b4a" stroke-width="2" marker-start="url(#arrowg)" marker-end="url(#arrowg)"/>
+    <line x1="452" y1="177" x2="633" y2="177" stroke="#1f6b4a" stroke-width="2" marker-start="url(#arrowg)" marker-end="url(#arrowg)"/>
+    <text x="542" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f6b4a">UDP 6789</text>
+    <path d="M155 216 V262 H720 V216" fill="none" stroke="#1f6b4a" stroke-width="2" marker-start="url(#arrowg)" marker-end="url(#arrowg)"/>
+    <text x="437" y="256" text-anchor="middle" font-size="10.5" fill="#1f6b4a">UDP 6789 · Ana ↔ Carla (ORDER chega à Carla atravessando o país)</text>
+
+    <!-- Computador local -->
+    <rect x="320" y="400" width="280" height="84" rx="10" fill="#fff" stroke="#2f3a33" stroke-width="1.5"/>
+    <text x="460" y="424" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2a22">Computador local · Brasil</text>
+    <text x="460" y="444" text-anchor="middle" font-size="10.5" fill="#4a5a50">painel (dashboard) e experiment-remote</text>
+    <text x="460" y="460" text-anchor="middle" font-size="10.5" fill="#4a5a50">aws-config.json com os IPs (fora do git)</text>
+    <text x="460" y="476" text-anchor="middle" font-size="10.5" fill="#4a5a50">não participa da ordenação</text>
+
+    <!-- HTTP -->
+    <line x1="400" y1="398" x2="190" y2="216" stroke="#2f3a33" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <line x1="460" y1="398" x2="380" y2="216" stroke="#2f3a33" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <line x1="520" y1="398" x2="700" y2="216" stroke="#2f3a33" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <text x="640" y="350" font-size="10.5" fill="#2f3a33">HTTP 9200 · /command e /state</text>
+    <text x="640" y="366" font-size="10.5" fill="#4a5a50">aberto só para o IP do computador local</text>
+
+    <!-- Legenda -->
+    <line x1="40" y1="330" x2="80" y2="330" stroke="#1f6b4a" stroke-width="2"/>
+    <text x="88" y="334" font-size="10.5" fill="#1c2a22">protocolo entre peers: PROPOSE, ORDER e ACK</text>
+    <line x1="40" y1="352" x2="80" y2="352" stroke="#2f3a33" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="88" y="356" font-size="10.5" fill="#1c2a22">controle e leitura de estado (HTTP)</text>
+    <text x="40" y="384" font-size="10.5" fill="#4a5a50">Learner Lab: só us-east-1 e us-west-2.</text>
+  </g>
+</svg>

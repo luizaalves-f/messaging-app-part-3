@@ -106,6 +106,10 @@ events(position, command_id, author, kind, command_json, accepted, reason, globa
 causal_violations(message_id, missing, position)
 ```
 
+Cada peer é um processo com três threads: HTTP, transporte UDP e aplicação. O diagrama mostra o caminho de um comando desde o `POST /command` até a gravação no SQLite.
+
+![Implementação de um peer: thread HTTP, thread UDP com ACK, retransmissão e FIFO, e thread de aplicação que numera, confere a sequência global, aplica e persiste](docs/implementacao-peer.svg)
+
 Fluxo no peer ([`node.py`](node.py)):
 
 1. chega `ORDER` (ou `FIFO` no modo de contraste);
@@ -219,6 +223,8 @@ Os experimentos anteriores rodam os três peers numa mesma máquina, com atrasos
 | Ana | `us-east-1` (Virgínia) | sequenciadora |
 | Bruno | `us-east-1` (Virgínia) | |
 | Carla | `us-west-2` (Oregon) | |
+
+![Topologia na AWS: Ana e Bruno na Virgínia, Carla no Oregon, UDP 6789 entre os peers e HTTP 9200 até o computador local](docs/topologia-aws.svg)
 
 Em cada lote, cada peer recebe 6 comandos ao mesmo tempo (18 no total), sem atraso artificial e sem perda. Ao fim do lote, compara-se a ordem gravada em cada réplica. Foram 20 lotes por modo, cada modo numa sessão própria.
 
@@ -347,7 +353,7 @@ O experimento remoto (`experiment-remote`) controla peers que já estão rodando
 | `node.py` | Integra apply → persist; expõe `database` no snapshot |
 | `dashboard.py` | Compara digests de memória e BD; passa `--data-dir` |
 | `__main__.py` | Subcomandos `experiment` e `experiment-remote`; `--data-dir` no peer |
-| `docs/*.svg` | Arquitetura, sequência e gráfico de eficácia |
+| `docs/*.svg` | Arquitetura, sequência, implementação de um peer, topologia na AWS e gráfico de eficácia |
 | `docs/experiments/` | CSV/JSON/Markdown dos trials |
 | `tests/test_store.py` | Persistência e convergência das bases |
 | `remote_experiment.py` | Experimento FIFO vs total contra peers remotos, via API HTTP |
