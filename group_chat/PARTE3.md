@@ -77,7 +77,7 @@ Isso corresponde a **consistência forte do estado replicado** sob a hipótese d
 
 **Não garante:**
 
-- disponibilidade se o sequenciador cair (ponto único de falha; sem eleição);
+- disponibilidade se o sequenciador cair (ponto único de falha; sem eleição) — ver [Falha do sequenciador](#falha-do-sequenciador);
 - progresso sob partição permanente;
 - causalidade em protocolos arbitrários — aqui a causalidade de *replies* é reforçada pela regra da aplicação (“só responder a mensagem já aplicada”) + ordem total;
 - snapshot distribuído atômico via HTTP: a comparação do painel deve ser lida com as réplicas ociosas.
@@ -127,7 +127,8 @@ Gera em [`docs/experiments/`](docs/experiments/):
 
 - `results.json` / `results.csv` — cada trial;
 - `summary.md` — tabela agregada;
-- `replicas/` — conteúdo das réplicas SQLite lado a lado, no trial 1 de cada cenário e modo.
+- `replicas/` — conteúdo das réplicas SQLite lado a lado, no trial 1 de cada cenário e modo;
+- `sequencer_crash.json` / `sequencer_crash.csv` — cada trial do experimento de falha do sequenciador.
 
 ### Resultados obtidos (5 trials por célula)
 
@@ -135,12 +136,12 @@ Gera em [`docs/experiments/`](docs/experiments/):
 
 | Cenário | Modo | BD consistente | Memória consistente | Violações causais (média) | Tempo médio (ms) | Retransmissões (média) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| concurrent | fifo | **0/5** | 0/5 | 0.0 | ~144 | 0 |
-| concurrent | total | **5/5** | 5/5 | 0.0 | ~240 | ~10 |
-| causal | fifo | **0/5** | 0/5 | 1.0 | ~371 | 0 |
-| causal | total | **5/5** | 5/5 | 0.0 | ~418 | 0 |
-| lossy_burst | fifo | **0/5** | 0/5 | 0.0 | ~452 | ~59 |
-| lossy_burst | total | **5/5** | 5/5 | 0.0 | ~689 | ~80 |
+| concurrent | fifo | **0/5** | 0/5 | 0.0 | ~111 | 0 |
+| concurrent | total | **5/5** | 5/5 | 0.0 | ~153 | 0 |
+| causal | fifo | **0/5** | 0/5 | 1.0 | ~362 | 0 |
+| causal | total | **5/5** | 5/5 | 0.0 | ~407 | 0 |
+| lossy_burst | fifo | **0/5** | 0/5 | 0.0 | ~521 | ~60 |
+| lossy_burst | total | **5/5** | 5/5 | 0.0 | ~607 | ~83 |
 
 O FIFO aparece com 0/5 em todos os cenários porque os experimentos usam atrasos fixos de propósito, para forçar as mensagens a chegarem em ordens diferentes. O objetivo não é medir com que frequência o FIFO falha, e sim mostrar que ele não garante consistência, para o que basta um contraexemplo. Já a ordem total, nas mesmas condições e até com perda de pacotes, convergiu em 100% dos casos.
 
@@ -158,9 +159,9 @@ O digest prova que as bases divergem; o conteúdo das tabelas mostra **em que** 
 
 | Réplica | Digest SHA-256 (BD) | Violações causais |
 | --- | --- | ---: |
-| Ana | `82d79851ae08f427` | 0 |
-| Bruno | `82d79851ae08f427` | 0 |
-| Carla | `18517a9a5470e61e` | 1 |
+| Ana | `8226e4ea826a3aba` | 0 |
+| Bruno | `8226e4ea826a3aba` | 0 |
+| Carla | `ec86a5a136b6fdc0` | 1 |
 
 | # | Ana | Bruno | Carla |
 | ---: | --- | --- | --- |
@@ -173,9 +174,9 @@ Carla recebe as duas mensagens, mas grava a resposta **antes** da pergunta, porq
 
 | Réplica | Digest SHA-256 (BD) | Violações causais |
 | --- | --- | ---: |
-| Ana | `971e564a538fc561` | 0 |
-| Bruno | `971e564a538fc561` | 0 |
-| Carla | `971e564a538fc561` | 0 |
+| Ana | `680fef065f02a3c2` | 0 |
+| Bruno | `680fef065f02a3c2` | 0 |
+| Carla | `680fef065f02a3c2` | 0 |
 
 | # | Ana | Bruno | Carla |
 | ---: | --- | --- | --- |
@@ -186,7 +187,29 @@ O sequenciador atribui `global_seq` 1 à pergunta e 2 à resposta, e todas as r�
 
 Os demais cenários estão em [`docs/experiments/replicas/`](docs/experiments/replicas/): [concurrent/fifo](docs/experiments/replicas/concurrent-fifo.md), [concurrent/total](docs/experiments/replicas/concurrent-total.md), [lossy_burst/fifo](docs/experiments/replicas/lossy_burst-fifo.md) e [lossy_burst/total](docs/experiments/replicas/lossy_burst-total.md).
 
-Conclusão experimental: **a ordenação total é eficaz para garantir consistência entre as réplicas SQLite** neste desenho; FIFO confiável **não** basta.
+### Falha do sequenciador
+
+A ordem total depende de um sequenciador único. Para medir o efeito da sua queda, o experimento ordena 2 comandos de cada peer (6 no total), derruba a Ana (sequenciadora), faz Bruno e Carla proporem um comando novo cada e observa as réplicas por 2 s. São duas variantes:
+
+- **idle:** a queda ocorre entre comandos;
+- **mid_order:** a queda ocorre durante o multicast de um `ORDER`. O Bruno propõe um comando, a Ana o numera como `global_seq` 7 e cai logo depois de o Bruno aplicá-lo, antes de o envio para a Carla (atrasado em 300 ms) sair.
+
+| Variante | Trials | Eventos (Ana / Bruno / Carla) | Aplicados após a queda | Propostas pendentes | Sobreviventes idênticos | Prefixo consistente |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| idle | 5 | 6 / 6 / 6 | 0 | 2 | 5/5 | 5/5 |
+| mid_order | 5 | 7 / 7 / 6 | 0 | 2 | **0/5** | **5/5** |
+
+*Prefixo consistente:* a sequência gravada em cada réplica é um prefixo da mais longa.
+
+Leitura:
+
+1. **Perde-se disponibilidade.** Nas duas variantes, nenhuma proposta feita depois da queda foi aplicada. Os sobreviventes retransmitiram as propostas cerca de 64 vezes em 2 s, sem resposta.
+2. **Não se perde consistência.** Na variante idle, os sobreviventes continuam idênticos. Na mid_order, a Carla fica uma posição atrás do Bruno e as bases deixam de ser idênticas, mas a dela é um prefixo exato da dele: nenhuma réplica aplicou uma ordem diferente.
+3. **O atraso é permanente.** Sem eleição de novo sequenciador nem recuperação, a Carla nunca recebe a `global_seq` 7. É o limite "sem failover" descrito em [Limites](#limites-herdados-e-explícitos). A situação é de réplica atrasada, não em conflito, o que bate com o modelo da seção [Modelo de consistência atingido](#modelo-de-consistência-atingido-cap-7).
+
+Dados por trial em [`docs/experiments/sequencer_crash.csv`](docs/experiments/sequencer_crash.csv).
+
+Conclusão experimental: **a ordenação total é eficaz para garantir consistência entre as réplicas SQLite** neste desenho; FIFO confiável **não** basta. Quando o sequenciador cai, o sistema perde disponibilidade, mas não consistência: as réplicas param ou ficam atrasadas, sem nunca aplicar ordens diferentes.
 
 ## Como executar
 

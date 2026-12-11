@@ -7,9 +7,9 @@ em que cada réplica aplicou os comandos. Linhas marcadas com ≠ diferem entre 
 
 | Réplica | Digest SHA-256 (BD) | Mensagens | Violações causais |
 | --- | --- | ---: | ---: |
-| Ana | `971e564a538fc561` | 2 | 0 |
-| Bruno | `971e564a538fc561` | 2 | 0 |
-| Carla | `971e564a538fc561` | 2 | 0 |
+| Ana | `680fef065f02a3c2` | 2 | 0 |
+| Bruno | `680fef065f02a3c2` | 2 | 0 |
+| Carla | `680fef065f02a3c2` | 2 | 0 |
 
 | # | Ana | Bruno | Carla |
 | ---: | --- | --- | --- |

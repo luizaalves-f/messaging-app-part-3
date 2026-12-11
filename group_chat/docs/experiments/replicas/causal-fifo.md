@@ -7,9 +7,9 @@ em que cada réplica aplicou os comandos. Linhas marcadas com ≠ diferem entre 
 
 | Réplica | Digest SHA-256 (BD) | Mensagens | Violações causais |
 | --- | --- | ---: | ---: |
-| Ana | `82d79851ae08f427` | 2 | 0 |
-| Bruno | `82d79851ae08f427` | 2 | 0 |
-| Carla | `18517a9a5470e61e` | 2 | 1 |
+| Ana | `8226e4ea826a3aba` | 2 | 0 |
+| Bruno | `8226e4ea826a3aba` | 2 | 0 |
+| Carla | `ec86a5a136b6fdc0` | 2 | 1 |
 
 | # | Ana | Bruno | Carla |
 | ---: | --- | --- | --- |
@@ -18,4 +18,4 @@ em que cada réplica aplicou os comandos. Linhas marcadas com ≠ diferem entre 
 
 Violações causais registradas:
 
-- Carla: `bruno:7bcbee` aplicada na posição 1 antes de `ana:e6f823`, a que ela responde
+- Carla: `bruno:e25fcc` aplicada na posição 1 antes de `ana:cedc54`, a que ela responde

@@ -1,0 +1,11 @@
+variant,trial,events_per_replica,applied_after_crash,pending_after_crash,unanswered_retransmissions,identical_survivors,prefix_consistent,notes
+sequencer_crash_idle,1,ana=6 bruno=6 carla=6,0,2,65,True,True,sequenciador=ana; janela=2.0s
+sequencer_crash_idle,2,ana=6 bruno=6 carla=6,0,2,66,True,True,sequenciador=ana; janela=2.0s
+sequencer_crash_idle,3,ana=6 bruno=6 carla=6,0,2,64,True,True,sequenciador=ana; janela=2.0s
+sequencer_crash_idle,4,ana=6 bruno=6 carla=6,0,2,64,True,True,sequenciador=ana; janela=2.0s
+sequencer_crash_idle,5,ana=6 bruno=6 carla=6,0,2,64,True,True,sequenciador=ana; janela=2.0s
+sequencer_crash_mid_order,1,ana=7 bruno=7 carla=6,0,2,66,False,True,sequenciador=ana; janela=2.0s
+sequencer_crash_mid_order,2,ana=7 bruno=7 carla=6,0,2,64,False,True,sequenciador=ana; janela=2.0s
+sequencer_crash_mid_order,3,ana=7 bruno=7 carla=6,0,2,62,False,True,sequenciador=ana; janela=2.0s
+sequencer_crash_mid_order,4,ana=7 bruno=7 carla=6,0,2,64,False,True,sequenciador=ana; janela=2.0s
+sequencer_crash_mid_order,5,ana=7 bruno=7 carla=6,0,2,64,False,True,sequenciador=ana; janela=2.0s
