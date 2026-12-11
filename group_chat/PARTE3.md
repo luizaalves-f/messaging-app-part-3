@@ -209,7 +209,46 @@ Leitura:
 
 Dados por trial em [`docs/experiments/sequencer_crash.csv`](docs/experiments/sequencer_crash.csv).
 
-Conclusão experimental: **a ordenação total é eficaz para garantir consistência entre as réplicas SQLite** neste desenho; FIFO confiável **não** basta. Quando o sequenciador cai, o sistema perde disponibilidade, mas não consistência: as réplicas param ou ficam atrasadas, sem nunca aplicar ordens diferentes.
+### Validação em regiões AWS diferentes
+
+Os experimentos anteriores rodam os três peers numa mesma máquina, com atrasos simulados. Para conferir o resultado numa rede real, os peers rodaram em instâncias EC2 de duas regiões AWS e foram controlados de um computador no Brasil pelo subcomando `experiment-remote`. O passo a passo está em [Como executar](#peers-em-regiões-aws-diferentes).
+
+| Peer | Região | Papel |
+| --- | --- | --- |
+| Ana | `us-east-1` (Virgínia) | sequenciadora |
+| Bruno | `us-east-1` (Virgínia) | |
+| Carla | `us-west-2` (Oregon) | |
+
+Em cada lote, cada peer recebe 6 comandos ao mesmo tempo (18 no total), sem atraso artificial e sem perda. Ao fim do lote, compara-se a ordem gravada em cada réplica. Foram 20 lotes por modo, cada modo numa sessão própria.
+
+| Modo | Mesma ordem nas 3 réplicas | Ana = Bruno | Carla = outras | Retransmissões | Bases ao fim |
+| --- | ---: | ---: | ---: | ---: | --- |
+| fifo | **0/20** | 19/20 | 0/20 | 0 | diferentes (`636c2765`, `55181f6e`, `9581dc7b`) |
+| total | **20/20** | 20/20 | 20/20 | 0 | idênticas (`44662c78` nas três) |
+
+Leitura:
+
+1. **A ordem total convergiu em todos os lotes:** 360 mensagens concorrentes trafegaram pela rede real entre as costas leste e oeste dos EUA, e as três bases terminaram iguais.
+2. **No FIFO, a divergência acompanha a geografia.** Ana e Bruno, na mesma região, gravaram a mesma ordem em 19 dos 20 lotes. A Carla, na outra costa, recebia as mensagens dos outros depois das próprias e divergiu em todos. Não houve perda nem retransmissão: a diferença de latência basta para separar as réplicas.
+3. **O tempo por lote não mede o sequenciador.** A média foi de 3,8 s em ordem total e 3,9 s em FIFO, com variação entre 2,9 e 6,0 s. Essa medida inclui as requisições HTTP do Brasil até os EUA, que dominam o tempo. O custo do sequenciador está na tabela de [resultados locais](#resultados-obtidos-5-trials-por-célula) (dezenas de milissegundos).
+
+**Ordem total:** mesma conversa e mesma base nas três regiões.
+
+![Painel em ordem total: as três réplicas sincronizadas, com 369 mensagens e o mesmo digest 44662c78](docs/images/aws/aws-total-visao-geral.png)
+
+![Colunas em ordem total: as mensagens #1, #2 e #3 na mesma ordem nas três réplicas](docs/images/aws/aws-total-colunas.png)
+
+O painel mostra 369 mensagens: as 9 primeiras vieram de um teste de conferência rodado antes, na mesma sessão. Os 20 lotes do experimento são as mensagens 10 a 369.
+
+**FIFO:** mesmas operações, três bases diferentes. No fim do lote 20, a Carla grava `lote-20-ana-5` antes das próprias mensagens; Ana e Bruno, não.
+
+![Painel em FIFO: mesmas operações, conversas diferentes, com três digests distintos](docs/images/aws/aws-fifo-visao-geral.png)
+
+![Colunas em FIFO: cada réplica marca as mensagens como recebidas por FIFO, e os digests do rodapé diferem](docs/images/aws/aws-fifo-colunas.png)
+
+Dados por lote em [`docs/experiments/remote/`](docs/experiments/remote/).
+
+Conclusão experimental: **a ordenação total é eficaz para garantir consistência entre as réplicas SQLite** neste desenho, inclusive com os peers em regiões AWS diferentes; FIFO confiável **não** basta. Quando o sequenciador cai, o sistema perde disponibilidade, mas não consistência: as réplicas param ou ficam atrasadas, sem nunca aplicar ordens diferentes.
 
 ## Como executar
 
