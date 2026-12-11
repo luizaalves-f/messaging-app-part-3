@@ -129,7 +129,7 @@ def run_remote_experiment(config, output_dir, trials=20, messages_per_peer=6, pa
     rows = [asdict(r) for r in results]
     (output / f"remote-{mode}.json").write_text(json.dumps(
         {"mode": mode, "epoch": next(iter(final.values()))["epoch"],
-         "members": [{"id": m.id, "host": m.host} for m in config.members],
+         "members": [{"id": m.id, "name": m.name} for m in config.members],
          "messages_per_peer": messages_per_peer, "trials": rows,
          "final_digests": final_digests}, ensure_ascii=False, indent=2), encoding="utf-8")
     with (output / f"remote-{mode}.csv").open("w", encoding="utf-8", newline="") as fh:
