@@ -2,3 +2,5 @@ __pycache__/
 .DS_Store
 *.sqlite3
 *.sqlite3-*
+# Configuração da AWS preenchida com os IPs das instâncias (o modelo é aws-config.example.json)
+aws-config.json

@@ -233,6 +233,51 @@ Testes (inclui persistência):
 python3 -m unittest discover -s group_chat/tests -v
 ```
 
+### Peers em regiões AWS diferentes
+
+O experimento remoto (`experiment-remote`) controla peers que já estão rodando em outras máquinas, só pela API HTTP. Abaixo, a configuração usada com um peer em cada uma de três regiões AWS e o experimento rodando a partir de um computador local.
+
+1. **Instâncias:** crie uma instância EC2 em cada região, com Ubuntu 22.04 ou mais recente (já traz Python 3.10+) e tipo `t2.micro` ou `t3.micro` (nível gratuito):
+
+   | Peer | Região | Papel |
+   | --- | --- | --- |
+   | Ana | `us-east-1` (Virgínia) | sequenciadora: fica entre as outras duas regiões |
+   | Bruno | `sa-east-1` (São Paulo) | |
+   | Carla | `eu-central-1` (Frankfurt) | |
+
+2. **Security group de cada instância.** A API não tem autenticação, então nunca libere as portas para `0.0.0.0/0`:
+   - UDP 9100: só dos IPs públicos das outras duas instâncias (`/32`);
+   - TCP 9200 (API HTTP): só do IP do computador que roda o experimento e o painel;
+   - TCP 22 (SSH): só do seu IP.
+
+3. **Código:** em cada instância, `git clone` deste repositório.
+
+4. **Configuração:** copie [`aws-config.example.json`](aws-config.example.json) para `aws-config.json` e preencha os três IPs públicos. Use **o mesmo arquivo** nas três instâncias e no computador local. O `rto` é de 0,5 s, e não 0,15 s, porque o tempo de ida e volta entre São Paulo e Frankfurt passa de 200 ms.
+
+5. **Peers:** em cada instância, na raiz do repositório:
+
+   ```bash
+   python3 -m group_chat peer --config aws-config.json --id ana --bind 0.0.0.0   # bruno, carla
+   ```
+
+   O `--bind 0.0.0.0` é necessário porque o IP público da EC2 não pertence à interface da máquina (NAT). Isso não atrapalha o protocolo: o remetente é identificado pelo nome dentro do pacote, não pelo IP de origem.
+
+6. **No computador local:**
+
+   ```bash
+   # Painel com as três réplicas, para inspeção e prints
+   python -m group_chat dashboard --config aws-config.json
+
+   # Experimento: 20 lotes de mensagens concorrentes
+   python -m group_chat experiment-remote --config aws-config.json --trials 20
+   ```
+
+   Os resultados vão para `docs/experiments/remote/remote-<modo>.{csv,json,md}`.
+
+7. **Comparar com FIFO:** pare os peers, mude no arquivo `mode` para `fifo` e `epoch` para `aws-fifo-1` (nas quatro cópias), reinicie os peers e rode o experimento de novo. O novo `epoch` limpa as réplicas.
+
+8. **Ao terminar:** encerre as três instâncias (*terminate*) para não gerar custo. Parar e religar uma instância muda o seu IP público, e o arquivo de configuração precisaria ser atualizado.
+
 ## Arquivos novos / alterados na Parte 3
 
 | Arquivo | Papel |
