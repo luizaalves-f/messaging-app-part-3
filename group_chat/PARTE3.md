@@ -73,7 +73,7 @@ Para um grupo pequeno e fixo, o sequenciador é mais simples e troca menos mensa
 - o conteúdo das tabelas `messages` / `events` é idêntico;
 - os digests SHA-256 (memória e SQLite) coincidem.
 
-Isso corresponde a **consistência forte do estado replicado** sob a hipótese de que o sequenciador está disponível e a rede eventualmente entrega os datagramas (modelo de falhas do laboratório).
+Isso corresponde a **consistência sequencial** (ver [Modelo de consistência atingido](#modelo-de-consistência-atingido-cap-7)) sob a hipótese de que o sequenciador está disponível e a rede eventualmente entrega os datagramas (modelo de falhas do laboratório).
 
 **Não garante:**
 
@@ -128,7 +128,8 @@ Gera em [`docs/experiments/`](docs/experiments/):
 - `results.json` / `results.csv` — cada trial;
 - `summary.md` — tabela agregada;
 - `replicas/` — conteúdo das réplicas SQLite lado a lado, no trial 1 de cada cenário e modo;
-- `sequencer_crash.json` / `sequencer_crash.csv` — cada trial do experimento de falha do sequenciador.
+- `sequencer_crash.json` / `sequencer_crash.csv` — cada trial do experimento de falha do sequenciador;
+- `remote/` — cada lote do experimento com os peers na AWS, gerado pelo subcomando `experiment-remote` (ver [Validação em regiões AWS diferentes](#validação-em-regiões-aws-diferentes)).
 
 ### Resultados obtidos (5 trials por célula)
 

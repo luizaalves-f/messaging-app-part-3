@@ -81,11 +81,17 @@ python3 -m unittest discover -s group_chat/tests -v
 
 No Windows, use `python` no lugar de `python3`.
 
-Evidência obtida (5 trials por cenário): em **FIFO**, as bases divergiram em **0/5** de
-consistência nos três cenários; em **ordem total**, **5/5** — inclusive sob ~35% de perda
-de pacotes.
+Evidência obtida (5 trials por cenário): em **FIFO**, nenhum dos 5 trials terminou com as
+bases iguais (**0/5**) nos três cenários; em **ordem total**, todos terminaram (**5/5**),
+inclusive sob ~35% de perda de pacotes.
 
 ![Eficácia: FIFO 0% vs ordem total 100% de trials consistentes](group_chat/docs/consistencia-experimentos.svg)
+
+O resultado se repetiu numa rede real, com os peers em instâncias EC2 de duas regiões AWS
+(Ana e Bruno em `us-east-1`, Carla em `us-west-2`): em 20 lotes de mensagens concorrentes,
+a ordem total manteve a mesma ordem nas três réplicas em **20/20** e as bases terminaram
+idênticas; em FIFO, em **0/20**, e as três bases terminaram diferentes. Detalhes e prints em
+[Validação em regiões AWS diferentes](group_chat/PARTE3.md#validação-em-regiões-aws-diferentes).
 
 Documentação completa (mecanismo, diagramas, garantias de consistência e tabelas dos
 experimentos): **[group_chat/PARTE3.md](group_chat/PARTE3.md)**.
