@@ -1,31 +1,31 @@
 scenario,mode,trial,consistent_memory,consistent_database,memory_db_aligned,causal_violations,events,elapsed_ms,retransmitted,notes
-concurrent,fifo,1,False,False,True,0,18,100.2,0,18 writes concorrentes
-concurrent,fifo,2,False,False,True,0,18,111.8,0,18 writes concorrentes
-concurrent,fifo,3,False,False,True,0,18,120.1,0,18 writes concorrentes
-concurrent,fifo,4,False,False,True,0,18,104.1,0,18 writes concorrentes
-concurrent,fifo,5,False,False,True,0,18,116.0,0,18 writes concorrentes
-concurrent,total,1,True,True,True,0,18,167.6,0,18 writes concorrentes
-concurrent,total,2,True,True,True,0,18,152.4,0,18 writes concorrentes
-concurrent,total,3,True,True,True,0,18,175.4,0,18 writes concorrentes
-concurrent,total,4,True,True,True,0,18,171.1,0,18 writes concorrentes
-concurrent,total,5,True,True,True,0,18,148.3,0,18 writes concorrentes
-causal,fifo,1,False,False,True,1,2,374.3,0,"ordem_carla=['bruno:eb3c8a184988486ca2ae63f1e7e1759e', 'ana:8d309abac99d4d55928fc6c0429a8369']; resposta_antes_da_pergunta"
-causal,fifo,2,False,False,True,1,2,371.3,0,"ordem_carla=['bruno:46ce07a264284cb281b096b8c454d364', 'ana:31d241db847c4e25bf49f41d60310ae7']; resposta_antes_da_pergunta"
-causal,fifo,3,False,False,True,1,2,363.8,0,"ordem_carla=['bruno:25971620c9964f98a2b252555cf76e2b', 'ana:07fdcb64662d46308ae3daefee227b4b']; resposta_antes_da_pergunta"
-causal,fifo,4,False,False,True,1,2,366.5,0,"ordem_carla=['bruno:9f2e4c313b7340159682fd6d832f0c49', 'ana:35f87c428a6340c8be43894c1b0fdb10']; resposta_antes_da_pergunta"
-causal,fifo,5,False,False,True,1,2,376.6,0,"ordem_carla=['bruno:a28a6c975cd24548aa436b061ccbdbf7', 'ana:5569dd21f9714081ab4c42ef3dc68c75']; resposta_antes_da_pergunta"
-causal,total,1,True,True,True,0,2,400.3,0,"ordem_carla=['ana:bf18cc7f6f5e4f40ba21296a916d90cd', 'bruno:569a1dda749040ad936e08d77b34aab6']"
-causal,total,2,True,True,True,0,2,385.2,0,"ordem_carla=['ana:330acf40c4f74e0bbdfe720a8cf89ace', 'bruno:281b2b927101463b98050b58f39a5001']"
-causal,total,3,True,True,True,0,2,401.0,0,"ordem_carla=['ana:b5dfd6aedec241e586f6d50848d4d21d', 'bruno:9df76d6f368849fc9734c2b58c3c0cc6']"
-causal,total,4,True,True,True,0,2,400.4,0,"ordem_carla=['ana:46e20b09c40b4f1097a742fd9d9d753d', 'bruno:405251e2a12c46df82d63a997be1f0d7']"
-causal,total,5,True,True,True,0,2,387.3,0,"ordem_carla=['ana:7e5ce3ec34bf4c9f8d6c75dbd1fbc157', 'bruno:eadb42f304c744f49fe0511d0e2b1131']"
-lossy_burst,fifo,1,False,False,True,0,15,761.6,79,loss=0.35; 15 writes
-lossy_burst,fifo,2,False,False,True,0,15,553.1,89,loss=0.35; 15 writes
-lossy_burst,fifo,3,False,False,True,0,15,265.7,34,loss=0.35; 15 writes
-lossy_burst,fifo,4,False,False,True,0,15,306.8,45,loss=0.35; 15 writes
-lossy_burst,fifo,5,False,False,True,0,15,395.9,81,loss=0.35; 15 writes
-lossy_burst,total,1,True,True,True,0,15,408.7,63,loss=0.35; 15 writes
-lossy_burst,total,2,True,True,True,0,15,437.4,78,loss=0.35; 15 writes
-lossy_burst,total,3,True,True,True,0,15,635.7,75,loss=0.35; 15 writes
-lossy_burst,total,4,True,True,True,0,15,677.7,93,loss=0.35; 15 writes
-lossy_burst,total,5,True,True,True,0,15,424.7,61,loss=0.35; 15 writes
+concurrent,fifo,1,False,False,True,0,18,128.6,0,18 writes concorrentes
+concurrent,fifo,2,False,False,True,0,18,107.8,0,18 writes concorrentes
+concurrent,fifo,3,False,False,True,0,18,104.9,0,18 writes concorrentes
+concurrent,fifo,4,False,False,True,0,18,105.0,0,18 writes concorrentes
+concurrent,fifo,5,False,False,True,0,18,107.2,0,18 writes concorrentes
+concurrent,total,1,True,True,True,0,18,151.5,0,18 writes concorrentes
+concurrent,total,2,True,True,True,0,18,153.3,0,18 writes concorrentes
+concurrent,total,3,True,True,True,0,18,158.4,0,18 writes concorrentes
+concurrent,total,4,True,True,True,0,18,152.6,0,18 writes concorrentes
+concurrent,total,5,True,True,True,0,18,150.8,0,18 writes concorrentes
+causal,fifo,1,False,False,True,1,2,354.4,0,"ordem_carla=['bruno:e25fcc56a5c74d16bf718ae71d4dce7b', 'ana:cedc54a16a1a41ddae659c686131e542']; resposta_antes_da_pergunta"
+causal,fifo,2,False,False,True,1,2,367.4,0,"ordem_carla=['bruno:5eed4e52cc9e4779a8154d40c5d52226', 'ana:d2b3ea732feb45a7b5213b22c84fd696']; resposta_antes_da_pergunta"
+causal,fifo,3,False,False,True,1,2,356.7,0,"ordem_carla=['bruno:dfcf3abd44584455b443f92b21ebc85d', 'ana:e1fe054e70134064bd1bc46f08fb29c9']; resposta_antes_da_pergunta"
+causal,fifo,4,False,False,True,1,2,360.1,0,"ordem_carla=['bruno:b193dc363a524d989e17cfed0119dd5f', 'ana:f70e61aa236942228454a8253f9c0592']; resposta_antes_da_pergunta"
+causal,fifo,5,False,False,True,1,2,370.0,0,"ordem_carla=['bruno:6d5b36a9ae4849babaa82f50bf5c374d', 'ana:930b1a1cbfa344a3bb1d0468348081e5']; resposta_antes_da_pergunta"
+causal,total,1,True,True,True,0,2,416.9,0,"ordem_carla=['ana:879325c39eb843018d79baad6aa0855b', 'bruno:9bb73ab1a4ef47ef8db3d51ae21833e7']"
+causal,total,2,True,True,True,0,2,403.7,0,"ordem_carla=['ana:174d87f2f87141bf8f6e46d2e0c7f4ed', 'bruno:7006b270a1af4ce594f3b9b1659e5c52']"
+causal,total,3,True,True,True,0,2,398.9,0,"ordem_carla=['ana:33219482fb46442786521367a3125711', 'bruno:3fc849cafad64c14b39181af5e6c8397']"
+causal,total,4,True,True,True,0,2,416.5,0,"ordem_carla=['ana:5bcb67ef06914f99a9c82964ff64f805', 'bruno:36c875b358db41089a98c1e9e0fe3656']"
+causal,total,5,True,True,True,0,2,400.4,0,"ordem_carla=['ana:812c537d60744f16a1aa0ec29ecf733e', 'bruno:a06a72795f174f86945dcd5ff3750d93']"
+lossy_burst,fifo,1,False,False,True,0,15,650.8,67,loss=0.35; 15 writes
+lossy_burst,fifo,2,False,False,True,0,15,457.5,45,loss=0.35; 15 writes
+lossy_burst,fifo,3,False,False,True,0,15,523.6,69,loss=0.35; 15 writes
+lossy_burst,fifo,4,False,False,True,0,15,519.7,69,loss=0.35; 15 writes
+lossy_burst,fifo,5,False,False,True,0,15,451.0,52,loss=0.35; 15 writes
+lossy_burst,total,1,True,True,True,0,15,789.3,86,loss=0.35; 15 writes
+lossy_burst,total,2,True,True,True,0,15,579.0,81,loss=0.35; 15 writes
+lossy_burst,total,3,True,True,True,0,15,509.1,74,loss=0.35; 15 writes
+lossy_burst,total,4,True,True,True,0,15,472.6,72,loss=0.35; 15 writes
+lossy_burst,total,5,True,True,True,0,15,683.8,101,loss=0.35; 15 writes

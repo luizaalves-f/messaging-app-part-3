@@ -1,0 +1,152 @@
+[
+  {
+    "variant": "sequencer_crash_idle",
+    "trial": 1,
+    "events_per_replica": {
+      "ana": 6,
+      "bruno": 6,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 65,
+    "identical_survivors": true,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_idle",
+    "trial": 2,
+    "events_per_replica": {
+      "ana": 6,
+      "bruno": 6,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 66,
+    "identical_survivors": true,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_idle",
+    "trial": 3,
+    "events_per_replica": {
+      "ana": 6,
+      "bruno": 6,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": true,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_idle",
+    "trial": 4,
+    "events_per_replica": {
+      "ana": 6,
+      "bruno": 6,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": true,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_idle",
+    "trial": 5,
+    "events_per_replica": {
+      "ana": 6,
+      "bruno": 6,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": true,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_mid_order",
+    "trial": 1,
+    "events_per_replica": {
+      "ana": 7,
+      "bruno": 7,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 66,
+    "identical_survivors": false,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_mid_order",
+    "trial": 2,
+    "events_per_replica": {
+      "ana": 7,
+      "bruno": 7,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": false,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_mid_order",
+    "trial": 3,
+    "events_per_replica": {
+      "ana": 7,
+      "bruno": 7,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 62,
+    "identical_survivors": false,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_mid_order",
+    "trial": 4,
+    "events_per_replica": {
+      "ana": 7,
+      "bruno": 7,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": false,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  },
+  {
+    "variant": "sequencer_crash_mid_order",
+    "trial": 5,
+    "events_per_replica": {
+      "ana": 7,
+      "bruno": 7,
+      "carla": 6
+    },
+    "applied_after_crash": 0,
+    "pending_after_crash": 2,
+    "unanswered_retransmissions": 64,
+    "identical_survivors": false,
+    "prefix_consistent": true,
+    "notes": "sequenciador=ana; janela=2.0s"
+  }
+]

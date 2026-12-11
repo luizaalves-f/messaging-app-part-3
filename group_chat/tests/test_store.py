@@ -9,43 +9,53 @@ from group_chat.tests.helpers import config, wait_for
 
 
 class ReplicaStoreTests(unittest.TestCase):
+    def _temp_dir(self):
+        # Os cleanups rodam em ordem inversa: registrar a pasta antes das réplicas garante
+        # que o SQLite é fechado antes da remoção, mesmo quando um assert falha. No Windows
+        # um arquivo aberto não pode ser apagado e mascararia o erro real do teste.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return tmp.name
+
+    def _open_store(self, path, peer_id, epoch):
+        store = ReplicaStore(path, peer_id, epoch)
+        self.addCleanup(store.close)  # fechar duas vezes é inofensivo no sqlite3
+        return store
+
     def test_persist_matches_memory_digest(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = ReplicaStore(tmp, "ana", "epoch-1")
-            conversation = Conversation(["ana", "bruno"])
-            commands = [
-                {"kind": "send", "id": "ana:1", "author": "ana", "text": "Olá",
-                 "reply_to": None},
-                {"kind": "send", "id": "bruno:1", "author": "bruno", "text": "Oi",
-                 "reply_to": "ana:1"},
-                {"kind": "edit", "id": "ana:2", "author": "ana", "message_id": "ana:1",
-                 "text": "Olá, grupo!"},
-            ]
-            for seq, command in enumerate(commands, 1):
-                before = len(conversation.causal_violations)
-                result = conversation.apply(command, seq)
-                message = conversation.messages.get(
-                    command.get("message_id", command["id"]))
-                violation = (conversation.causal_violations[-1]
-                             if len(conversation.causal_violations) > before else None)
-                store.persist_apply(command, result, message=message, violation=violation)
-            self.assertEqual(conversation.snapshot()["digest"], store.snapshot()["digest"])
-            self.assertEqual(store.row_count()["events"], 3)
-            store.close()
-    
+        store = self._open_store(self._temp_dir(), "ana", "epoch-1")
+        conversation = Conversation(["ana", "bruno"])
+        commands = [
+            {"kind": "send", "id": "ana:1", "author": "ana", "text": "Olá",
+             "reply_to": None},
+            {"kind": "send", "id": "bruno:1", "author": "bruno", "text": "Oi",
+             "reply_to": "ana:1"},
+            {"kind": "edit", "id": "ana:2", "author": "ana", "message_id": "ana:1",
+             "text": "Olá, grupo!"},
+        ]
+        for seq, command in enumerate(commands, 1):
+            before = len(conversation.causal_violations)
+            result = conversation.apply(command, seq)
+            message = conversation.messages.get(
+                command.get("message_id", command["id"]))
+            violation = (conversation.causal_violations[-1]
+                         if len(conversation.causal_violations) > before else None)
+            store.persist_apply(command, result, message=message, violation=violation)
+        self.assertEqual(conversation.snapshot()["digest"], store.snapshot()["digest"])
+        self.assertEqual(store.row_count()["events"], 3)
+
     def test_epoch_change_clears_replica(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            store = ReplicaStore(tmp, "ana", "epoch-a")
-            conversation = Conversation(["ana"])
-            command = {"kind": "send", "id": "ana:1", "author": "ana", "text": "x",
-                       "reply_to": None}
-            result = conversation.apply(command, 1)
-            store.persist_apply(command, result, message=conversation.messages["ana:1"])
-            store.close()
-            store2 = ReplicaStore(tmp, "ana", "epoch-b")
-            self.assertEqual(store2.row_count()["events"], 0)
-            self.assertEqual(store2.snapshot()["epoch"], "epoch-b")
-            store2.close()
+        tmp = self._temp_dir()
+        store = self._open_store(tmp, "ana", "epoch-a")
+        conversation = Conversation(["ana"])
+        command = {"kind": "send", "id": "ana:1", "author": "ana", "text": "x",
+                   "reply_to": None}
+        result = conversation.apply(command, 1)
+        store.persist_apply(command, result, message=conversation.messages["ana:1"])
+        store.close()  # reabrir com outro epoch exige que a primeira conexão esteja fechada
+        store2 = self._open_store(tmp, "ana", "epoch-b")
+        self.assertEqual(store2.row_count()["events"], 0)
+        self.assertEqual(store2.snapshot()["epoch"], "epoch-b")
 
     def test_total_order_keeps_sqlite_replicas_identical(self):
         cfg = config("total")
